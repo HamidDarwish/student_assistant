@@ -16,41 +16,46 @@ class ModelDownloadService {
     required Function(double progress) onProgress,
     required Function() onComplete,
     required Function(String error) onError,
-    String? hfToken,
   }) async {
     try {
       final savePath = await _savePath;
       _cancelToken = CancelToken();
 
-      final options = Options(
-        receiveTimeout: const Duration(minutes: 30),
-        headers: hfToken != null ? {'Authorization': 'Bearer $hfToken'} : null,
-      );
-
       await _dio.download(
         AppConstants.modelDownloadUrl,
         savePath,
         cancelToken: _cancelToken,
+        options: Options(
+          followRedirects: true,
+          maxRedirects: 5,
+          receiveTimeout: const Duration(minutes: 60),
+          headers: {
+            'Authorization': 'Bearer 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', // token جدید
+          },
+        ),
         onReceiveProgress: (received, total) {
           if (total != -1) {
-            final progress = received / total;
-            onProgress(progress);
+            onProgress(received / total);
           }
         },
-        options: options,
       );
+
+      // چک کن فایل درست است
+      final file = File(savePath);
+      final fileSize = await file.length();
+
+      if (fileSize < 1000000) {
+        await file.delete();
+        onError('فایل خراب است. دوباره امتحان کن.');
+        return;
+      }
 
       onComplete();
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) {
         onError('دانلود لغو شد');
       } else {
-        final status = e.response?.statusCode;
-        if (status == 401) {
-          onError('401 Unauthorized: توکن Hugging Face لازم است');
-        } else {
-          onError('خطا در دانلود: ${e.message}');
-        }
+        onError('خطا در دانلود: ${e.message}');
       }
     } catch (e) {
       onError('خطای ناشناخته: $e');

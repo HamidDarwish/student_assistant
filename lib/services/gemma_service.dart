@@ -46,15 +46,16 @@ class GemmaService {
   }) async {
     if (!_isInitialized) await initialize();
 
-    final systemPrompt = isDari ? AppConstants.systemPromptDari : AppConstants.systemPromptEn;
-    final fullPrompt = '$systemPrompt\n\nکاربر: $prompt\n\nپاسخ:';
+    // prompt ساده‌تر
+    final fullPrompt = 'You are a helpful student assistant. Answer in Dari if possible.\n\nQuestion: $prompt\n\nAnswer:';
 
     try {
-      final response = await FlutterGemmaPlugin.instance.getResponse(prompt: fullPrompt);
-      return response ?? 'خطا در دریافت پاسخ';
+      final response = await FlutterGemmaPlugin.instance
+          .getResponse(prompt: fullPrompt);
+      return response ?? 'پاسخی دریافت نشد';
     } catch (e, st) {
       debugPrint('Gemma generate error: $e\n$st');
-      return 'خطا در دریافت پاسخ';
+      return 'خطا: $e';
     }
   }
 

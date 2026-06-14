@@ -18,82 +18,32 @@ class _DownloadScreenState extends State<DownloadScreen> {
   double _progress = 0.0;
   String? _error;
   bool _isDownloading = false;
-  String? _hfToken;
 
-  void _startDownload([String? token]) {
+  void _startDownload() {
     setState(() {
       _progress = 0.0;
       _error = null;
       _isDownloading = true;
-      if (token != null) _hfToken = token;
     });
 
     ModelDownloadService.downloadModel(
-      hfToken: _hfToken,
       onProgress: (p) {
         setState(() => _progress = p);
       },
       onComplete: () async {
         // Initialize Gemma and navigate to home
-        try {
-          await GemmaService.initialize();
-          if (!mounted) return;
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
-          );
-        } catch (e) {
-          setState(() {
-            _error = 'خطا در راه‌اندازی مدل بعد از دانلود: $e';
-            _isDownloading = false;
-          });
-        }
+        await GemmaService.initialize();
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
       },
-      onError: (err) async {
-        // If the server returned 401, prompt user for a Hugging Face token and retry
-        if (err.contains('401') || err.toLowerCase().contains('unauthorized') || err.contains('توکن')) {
-          setState(() => _isDownloading = false);
-          final token = await _promptForToken();
-          if (token != null && token.isNotEmpty) {
-            _startDownload(token);
-            return;
-          }
-        }
-
+      onError: (err) {
         setState(() {
           _error = err;
           _isDownloading = false;
         });
-      },
-    );
-  }
-
-  Future<String?> _promptForToken() async {
-    final controller = TextEditingController();
-    return showDialog<String?>(
-      context: context,
-      builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        return AlertDialog(
-          title: const Text('Hugging Face Token'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('برای دانلود مدل این فایل نیاز به توکن Hugging Face دارد. توکن را وارد کنید:'),
-              const SizedBox(height: 8),
-              TextField(
-                controller: controller,
-                decoration: const InputDecoration(hintText: 'hf_xxx...'),
-                obscureText: true,
-                style: TextStyle(color: isDark ? NeumorphismTheme.darkText : NeumorphismTheme.lightText),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, null), child: const Text('لغو')),
-            TextButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('تایید')),
-          ],
-        );
       },
     );
   }

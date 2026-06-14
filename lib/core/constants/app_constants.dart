@@ -5,11 +5,11 @@ class AppConstants {
   static const String appVersion = '1.0.0';
 
   // Model
-  static const String modelFileName = 'gemma3n-e2b-it-int4.task';
-  static const String modelDownloadUrl =
-      'https://huggingface.co/litert-community/Gemma3n-E2B-it/resolve/main/gemma3n-e2b-it-int4.task';
-  static const int modelSizeMB = 600;
+  static const String modelFileName = 'gemma3-1b-it-int4.task';
 
+  static const String modelDownloadUrl =
+      'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task';
+  static const int modelSizeMB = 700;
   // Database
   static const String dbName = 'daneshyar.db';
   static const int dbVersion = 1;

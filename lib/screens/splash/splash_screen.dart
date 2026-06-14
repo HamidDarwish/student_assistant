@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/neumorphism.dart';
 import '../../core/constants/app_constants.dart';
 import '../../services/gemma_service.dart';
@@ -23,6 +22,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _navigate() async {
     await Future.delayed(const Duration(seconds: 2));
+
+    // موقتاً همیشه download screen نشان بده
+    // final modelDownloaded = false;
     final modelDownloaded = await GemmaService.isModelDownloaded();
 
     if (!mounted) return;
@@ -63,7 +65,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   isDark: isDark,
                   isCircle: true,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.school_rounded,
                   size: 60,
                   color: NeumorphismTheme.lightPrimary,
